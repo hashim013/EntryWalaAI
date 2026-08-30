@@ -2,11 +2,12 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const path = require('path');
 const app = express();
 
 app.use(cors());
 app.use(express.json());
-app.use(express.static('public'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // --- YOUTUBE API ---
 app.get('/api/youtube', async (req, res) => {
@@ -243,6 +244,11 @@ app.post('/api/gemini', async (req, res) => {
         console.error('Server Error:', error);
         res.status(500).json({ error: 'Backend Communication Error' });
     }
+});
+
+// Fallback to serve frontend index.html for all non-API routes
+app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 const PORT = process.env.PORT || 8080;
