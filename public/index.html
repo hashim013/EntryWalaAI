@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EntryWala AI - Entry Test Coach</title>
+    <!-- SEO Meta Tags -->
+    <meta name="description"
+        content="Pakistan's first AI-powered coach for MDCAT, ECAT, and BCAT. Generate MCQs and explain concepts.">
+    <!-- FontAwesome for Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Link to external CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Mermaid JS for Mind Maps -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        // Modern Mermaid Configuration
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'base',
+            mindmap: {
+                padding: 15,
+                maxNodeWidth: 200,
+                maxNodeHeight: 60,
+                useMaxWidth: false
+            },
+            themeVariables: {
+                primaryColor: '#7c3aed',
+                primaryBorderColor: '#6d28d9',
+                primaryTextColor: '#ffffff',
+                lineColor: '#8b5cf6',
+                nodeBorder: '#6d28d9',
+                mainBkg: '#f3f4f6',
+                nodeTextColor: '#1f2937',
+                fontSize: '14px',
+                fontFamily: 'Outfit, sans-serif',
+                cScale0: '#8b5cf6',
+                cScale1: '#10b981',
+                cScale2: '#f59e0b',
+                cScale3: '#ef4444',
+                cScale4: '#3b82f6',
+                cScale5: '#ec4899',
+                cScale6: '#8b5cf6',
+                cScaleInv0: '#ffffff'
+            },
+            securityLevel: 'loose'
+        });
+    </script>
+    <!-- MathJax for Math & Chemistry Equations -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+        </script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+
+<body>
+    <!-- =====================================================
+         SPLASH / INTRO SCREEN
+         ===================================================== -->
+    <div id="splash-screen" aria-hidden="true">
+        <!-- Animated background particles -->
+        <div class="splash-particles">
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+            <span class="particle"></span>
+        </div>
+
+        <!-- Green glow blobs -->
+        <div class="splash-blob splash-blob-1"></div>
+        <div class="splash-blob splash-blob-2"></div>
+
+        <!-- Center content -->
+        <div class="splash-content">
+            <!-- Logo + brand -->
+            <div class="splash-logo-wrap">
+                <div class="splash-logo-ring">
+                    <img src="images/logo.png" alt="EntryWala AI Logo" class="splash-logo-img">
+                </div>
+                <div class="splash-logo-glow"></div>
+            </div>
+
+            <h1 class="splash-title">EntryWala <span class="splash-title-ai">AI</span></h1>
+            <p class="splash-tagline">Pakistan ka <span class="splash-hash">#1</span> AI Coach</p>
+
+            <!-- Animated counters -->
+            <div class="splash-counters">
+                <div class="splash-counter-card">
+                    <div class="splash-counter-num" id="counter-students">0</div>
+                    <div class="splash-counter-suffix">K+</div>
+                    <div class="splash-counter-label">Students</div>
+                </div>
+                <div class="splash-counter-divider"></div>
+                <div class="splash-counter-card">
+                    <div class="splash-counter-num" id="counter-tracks">0</div>
+                    <div class="splash-counter-suffix"></div>
+                    <div class="splash-counter-label">Exam Tracks</div>
+                </div>
+                <div class="splash-counter-divider"></div>
+                <div class="splash-counter-card">
+                    <div class="splash-counter-num" id="counter-unis">0</div>
+                    <div class="splash-counter-suffix">+</div>
+                    <div class="splash-counter-label">Universities</div>
+                </div>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="splash-progress-wrap">
+                <div class="splash-progress-bar" id="splash-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Background mesh pattern -->
+    <div class="bg-mesh"></div>
+
+    <div id="app-container" class="shadow-elegant">
+        <header class="bg-gradient-primary sticky-header">
+            <div class="header-logo" onclick="resetTrack()">
+                <img src="images/logo.png" alt="EntryWala Logo">
+                <div class="header-text">
+                    <h1 id="app-title">EntryWala AI</h1>
+                    <p id="app-subtitle" class="subtitle">Your Smart Study Companion</p>
+                </div>
+            </div>
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" class="btn-toggle shadow-soft" style="margin-right: 10px;" onclick="toggleTheme()"
+                title="Toggle Dark/Light Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+
+        <!-- Screen 1: Track Selector -->
+        <div id="track-selector" class="animate-fade-in">
+            <h2>Select Your Exam</h2>
+            <p class="text-muted-foreground">Pakistan's first AI-powered coach.</p>
+            <div class="track-options">
+                <button class="track-btn hover-scale shadow-soft" onclick="selectTrack('MDCAT')">
+                    <i class="fas fa-stethoscope"></i> MDCAT (Medical)
+                </button>
+                <button class="track-btn hover-scale shadow-soft" onclick="selectTrack('ECAT')">
+                    <i class="fas fa-cogs"></i> ECAT (Engineering)
+                </button>
+                <button class="track-btn hover-scale shadow-soft" onclick="selectTrack('BCAT')">
+                    <i class="fas fa-briefcase"></i> BCAT (Business)
+                </button>
+            </div>
+
+            <!-- University Logos Section -->
+            <div class="uni-logos-section">
+                <p class="text-muted-foreground" style="margin-bottom: 20px; font-size: 0.95rem; font-weight: 500;">
+                    Helping you get into Pakistan's top universities</p>
+                <div class="uni-logos-grid">
+                    <div class="uni-logo-item" onclick="preSelectUniversity('NUST')" title="NUST">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/8/8e/NUST_Pakistan_logo.svg/1200px-NUST_Pakistan_logo.svg.png"
+                            alt="NUST"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>NUST</span>
+                        </div>
+                    </div>
+                    <div class="uni-logo-item" onclick="preSelectUniversity('FAST')" title="FAST">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/c/c5/FAST-NUCES_Logo.png" alt="FAST"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>FAST</span>
+                        </div>
+                    </div>
+                    <div class="uni-logo-item" onclick="preSelectUniversity('GIKI')" title="GIKI">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/0/0e/GIKI_logo.png/1200px-GIKI_logo.png"
+                            alt="GIKI"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>GIKI</span>
+                        </div>
+                    </div>
+                    <div class="uni-logo-item" onclick="preSelectUniversity('UET')" title="UET">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/a/a2/Uet_logo.svg/1200px-Uet_logo.svg.png"
+                            alt="UET" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>UET</span>
+                        </div>
+                    </div>
+                    <div class="uni-logo-item" onclick="preSelectUniversity('AKU')" title="AKU">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Aga_Khan_University_logo.svg/1200px-Aga_Khan_University_logo.svg.png"
+                            alt="AKU" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>AKU</span>
+                        </div>
+                    </div>
+                    <div class="uni-logo-item" onclick="preSelectUniversity('KE')" title="KE">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/d/da/King_Edward_Medical_University_logo.png"
+                            alt="KE" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>KE</span>
+                        </div>
+                    </div>
+                    <div class="uni-logo-item" onclick="preSelectUniversity('LUMS')" title="LUMS">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/b/b3/LUMS_logo.png/1200px-LUMS_logo.png"
+                            alt="LUMS"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>LUMS</span>
+                        </div>
+                    </div>
+                    <div class="uni-logo-item" onclick="preSelectUniversity('PIEAS')" title="PIEAS">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/e/e1/Pieas-Logo.png/1200px-Pieas-Logo.png"
+                            alt="PIEAS"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>PIEAS</span>
+                        </div>
+                    </div>
+                    <div class="uni-logo-item" onclick="preSelectUniversity('MUET')" title="MUET">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/f/f6/Mehran_University_of_Engineering_and_Technology_Logo.svg/1200px-Mehran_University_of_Engineering_and_Technology_Logo.svg.png"
+                            alt="MUET"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>MUET</span>
+                        </div>
+                    </div>
+                    <div class="uni-logo-item" onclick="preSelectUniversity('IBA')" title="IBA">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/thumb/3/3d/IBA_Karachi_logo.svg/1200px-IBA_Karachi_logo.svg.png"
+                            alt="IBA" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                        <div class="uni-icon-fallback" style="display:none; flex-direction:column; align-items:center;">
+                            <i class="fas fa-graduation-cap"></i><span>IBA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2: Main App Hub -->
+        <div id="main-app" style="display: none;">
+            <!-- Top Horizontal Navigation -->
+            <nav class="app-nav sticky-nav">
+                <div class="nav-grid-container">
+                    <button class="nav-btn active transition-smooth" onclick="switchTab('explainer', this)" title="AI Concept Explainer">
+                        <i class="fas fa-lightbulb nav-icon"></i>
+                        <div class="nav-label-wrap">
+                            <span class="nav-label-main">Understand</span>
+                            <span class="nav-label-sub font-urdu">سمجھیں</span>
+                        </div>
+                    </button>
+                    <button class="nav-btn transition-smooth" onclick="switchTab('practice', this)" title="MCQ Practice Generator">
+                        <i class="fas fa-tasks nav-icon"></i>
+                        <div class="nav-label-wrap">
+                            <span class="nav-label-main">Practice</span>
+                            <span class="nav-label-sub font-urdu">مشق</span>
+                        </div>
+                    </button>
+                    <button class="nav-btn transition-smooth" onclick="switchTab('tracker', this)" title="Progress Analytics Tracker">
+                        <i class="fas fa-chart-line nav-icon"></i>
+                        <div class="nav-label-wrap">
+                            <span class="nav-label-main">Tracker</span>
+                            <span class="nav-label-sub font-urdu">ٹریکر</span>
+                        </div>
+                    </button>
+                    <button class="nav-btn transition-smooth" onclick="switchTab('roadmap', this)" title="Study Plan Roadmap">
+                        <i class="fas fa-map-signs nav-icon"></i>
+                        <div class="nav-label-wrap">
+                            <span class="nav-label-main">Roadmap</span>
+                            <span class="nav-label-sub font-urdu">روڈ میپ</span>
+                        </div>
+                    </button>
+                    <button class="nav-btn transition-smooth" onclick="switchTab('mindmap', this)" title="Visual Mind Map Generator">
+                        <i class="fas fa-project-diagram nav-icon"></i>
+                        <div class="nav-label-wrap">
+                            <span class="nav-label-main">Mind Map</span>
+                            <span class="nav-label-sub font-urdu">ذہنی نقشہ</span>
+                        </div>
+                    </button>
+                    <button class="nav-btn transition-smooth nav-btn-secondary" onclick="switchTab('mocktest', this)" title="Timed Mock Test">
+                        <i class="fas fa-stopwatch nav-icon"></i>
+                        <div class="nav-label-wrap">
+                            <span class="nav-label-main">Mock Test</span>
+                            <span class="nav-label-sub font-urdu">کوئز</span>
+                        </div>
+                    </button>
+                    <button class="nav-btn transition-smooth nav-btn-secondary reset-btn-mobile" onclick="resetTrack()" title="Change Exam Track">
+                        <i class="fas fa-exchange-alt nav-icon"></i>
+                        <div class="nav-label-wrap">
+                            <span class="nav-label-main">Switch Track</span>
+                            <span class="nav-label-sub font-urdu">تبدیل</span>
+                        </div>
+                    </button>
+                </div>
+            </nav>
+
+            <div class="app-content-wrapper">
+                <!-- Tab 1: AI Explainer -->
+                <div id="tab-explainer" class="tab-content active animate-slide-up">
+                    <div class="chat-box" id="chat-box">
+                        <div class="msg bot shadow-sm font-urdu">Assalam o Alaikum! Main apka AI coach hoon. Apko kis
+                            concept mein problem aa rahi hai?</div>
+                    </div>
+                    <div id="chat-loader" class="typing-indicator">
+                        <div class="typing-text">Gemini is typing</div>
+                        <div class="typing-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                    <div class="input-area shadow-soft">
+                        <input type="text" id="chat-input"
+                            placeholder="Ask a concept... e.g., 'Doppler effect samjha do'">
+                        <button class="btn-primary" onclick="sendMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+
+                <!-- Tab 2: MCQ Generator -->
+                <div id="tab-practice" class="tab-content animate-slide-up">
+                    <div class="header-section">
+                        <h3>Smart MCQ Generator</h3>
+                        <p class="text-muted-foreground">Generates original exam-pattern questions.</p>
+                    </div>
+
+                    <div class="card shadow-soft">
+                        <div class="form-group">
+                            <label>Subject</label>
+                            <select id="mcq-subject" class="input-field">
+                                <option>Physics</option>
+                                <option>Chemistry</option>
+                                <option>English</option>
+                                <option id="subject-math" style="display:none;">Math</option>
+                                <option id="subject-bio" style="display:none;">Biology</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Topic / Chapter</label>
+                            <input type="text" id="mcq-topic" class="input-field"
+                                placeholder="e.g., Kinematics, Enzymes...">
+                        </div>
+                        <div class="form-group">
+                            <label>Difficulty</label>
+                            <select id="mcq-diff" class="input-field">
+                                <option>Easy</option>
+                                <option>Medium</option>
+                                <option>Hard</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Number of MCQs</label>
+                            <select id="mcq-count" class="input-field">
+                                <option value="5">5 Questions</option>
+                                <option value="10">10 Questions</option>
+                                <option value="15">15 Questions</option>
+                                <option value="20">20 Questions</option>
+                            </select>
+                        </div>
+
+                        <button class="btn-generate bg-gradient-primary shadow-soft hover-scale"
+                            onclick="generateMCQ()">Generate MCQs</button>
+                        <div class="loader animate-pulse" id="mcq-loader">Gemini is creating a question...</div>
+                    </div>
+
+                    <!-- MCQ Result Area -->
+                    <div id="mcq-results" style="margin-top: 25px;"></div>
+                </div>
+
+                <!-- Tab 3: Tracker -->
+                <div id="tab-tracker" class="tab-content animate-slide-up">
+                    <div class="header-section">
+                        <h3>Your Progress & Weak Area Tracker</h3>
+                        <p class="text-muted-foreground">Your scores are saved locally.</p>
+                    </div>
+                    <div id="stats-container" class="stats-grid"></div>
+                    <button class="btn-generate bg-gradient-secondary shadow-soft hover-scale" style="margin-top:20px;"
+                        onclick="generateRevisionPlan()">Get 3-Day Revision Plan</button>
+                    <div class="loader animate-pulse" id="plan-loader">Gemini is building your plan...</div>
+                    <div id="revision-plan-container" class="card shadow-elegant animate-scale-in font-urdu"
+                        style="display: none; margin-top:20px;" dir="auto"></div>
+
+                    <hr style="margin: 30px 0; border: 1px solid var(--border);">
+
+                    <div class="header-section">
+                        <h3>University Merit Estimator</h3>
+                        <p class="text-muted-foreground">Estimate your aggregate based on your Mock Test scores.</p>
+                    </div>
+                    <div class="card shadow-soft">
+                        <div class="form-group">
+                            <label>FSc Percentage (%)</label>
+                            <input type="number" id="fsc-score" class="input-field" placeholder="e.g., 85">
+                        </div>
+                        <div class="form-group">
+                            <label>Average Mock Score (%)</label>
+                            <input type="number" id="mock-avg-score" class="input-field" placeholder="e.g., 70">
+                        </div>
+                        <button class="btn-generate bg-gradient-primary shadow-soft hover-scale"
+                            onclick="estimateMerit()">Estimate Merit</button>
+                        <div class="loader animate-pulse" id="merit-loader">Calculating aggregate...</div>
+                    </div>
+                    <div id="merit-result" class="card shadow-elegant animate-scale-in font-urdu" style="display: none;"
+                        dir="auto"></div>
+                </div>
+
+                <!-- Tab 4: Syllabus Roadmap -->
+                <div id="tab-roadmap" class="tab-content animate-slide-up">
+                    <div class="header-section">
+                        <h3>Admission Roadmap</h3>
+                        <p class="text-muted-foreground">Target universities, subject breakdown, and AI-powered study
+                            strategy.</p>
+                    </div>
+                    <div id="gamification-dashboard" class="card shadow-elegant" style="margin-bottom: 25px;">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <div id="roadmap-container">
+                        <p style="text-align:center; color:hsl(var(--foreground)/0.5);">Select a track to view your
+                            personalized roadmap.</p>
+                    </div>
+                </div>
+
+                <!-- Tab 5: AI Mind Map -->
+                <div id="tab-mindmap" class="tab-content animate-slide-up">
+                    <div class="header-section">
+                        <h3>AI Mind Map Generator</h3>
+                        <p class="text-muted-foreground">Visualize any complex topic instantly.</p>
+                    </div>
+                    <div class="card shadow-soft">
+                        <div class="form-group">
+                            <label>Enter Topic</label>
+                            <input type="text" id="mindmap-topic" class="input-field"
+                                placeholder="e.g., Photosynthesis, Newton's Laws">
+                        </div>
+                        <button class="btn-generate bg-gradient-primary shadow-soft hover-scale"
+                            onclick="generateMindMap()">Generate Map</button>
+                        <div class="loader animate-pulse" id="mindmap-loader">Drawing mind map...</div>
+                    </div>
+                    <div id="mindmap-container" class="card shadow-elegant animate-scale-in"
+                        style="display: none; overflow-x: auto;">
+                        <pre class="mermaid" id="mermaid-output"></pre>
+                    </div>
+                </div>
+
+                <!-- Tab 6: Mock Test -->
+                <div id="tab-mocktest" class="tab-content animate-slide-up">
+                    <div class="header-section">
+                        <h3>Smart MCQ Generator</h3>
+                        <p class="text-muted-foreground">Generate custom practice tests on any topic.</p>
+                    </div>
+                    <div class="card shadow-soft" id="mock-setup">
+                        <p>Track: <strong id="mock-track-label">...</strong></p>
+
+                        <div class="form-group" style="margin-top: 15px;">
+                            <label>Select Subject</label>
+                            <select id="mock-subject" class="input-field">
+                                <!-- Populated by JS -->
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Specific Topic (Optional)</label>
+                            <input type="text" id="mock-topic" class="input-field"
+                                placeholder="e.g., Whole Syllabus, Cell Structure">
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                            <div class="form-group">
+                                <label>Questions (max 100)</label>
+                                <input type="number" id="mock-count" class="input-field" placeholder="10" min="1" max="100"
+                                    value="10">
+                            </div>
+                            <div class="form-group">
+                                <label>Time (max 3 hrs)</label>
+                                <select id="mock-time" class="input-field">
+                                    <option value="30">30 Minutes</option>
+                                    <option value="60">1 Hour</option>
+                                    <option value="120">2 Hours</option>
+                                    <option value="180">3 Hours</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button class="btn-generate bg-gradient-secondary shadow-soft hover-scale"
+                            onclick="startMockTest()">Start Mock Test</button>
+                        <div class="loader animate-pulse" id="mock-loader">Generating test questions...</div>
+                    </div>
+
+                    <div id="mock-active" class="card shadow-elegant" style="display: none;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                            <h4>Question <span id="mock-q-num">1</span>/<span id="mock-q-total">5</span></h4>
+                            <div id="mock-timer" style="font-weight:bold; color:var(--destructive);">00:00</div>
+                        </div>
+                        <h4 id="mock-q-text"></h4>
+                        <div id="mock-options"></div>
+                        <button class="btn-generate bg-gradient-primary hover-scale" id="mock-next-btn"
+                            style="margin-top:20px; display:none;" onclick="nextMockQuestion()">Next Question</button>
+                    </div>
+
+                    <div id="mock-results" class="card shadow-elegant animate-scale-in" style="display: none;">
+                        <h3 style="text-align:center; color:hsl(var(--primary));">Test Completed!</h3>
+                        <h2 style="text-align:center; font-size:3rem; margin:20px 0;" id="mock-final-score"></h2>
+                        <div id="mock-ai-summary" class="font-urdu"
+                            style="padding:15px; background:hsl(var(--muted)); border-radius:12px;" dir="auto"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Professional Footer -->
+        <footer class="app-footer">
+            <div class="footer-content">
+                <div class="footer-brand" onclick="resetTrack()" style="cursor: pointer;" title="Return to Home Page">
+                    <img src="images/logo.png" alt="EntryWala Logo">
+                    <div class="footer-brand-text">
+                        <h3>EntryWala <span>AI</span></h3>
+                        <p>Pakistan's first AI-powered coach for MDCAT, ECAT, and BCAT aspirants.</p>
+                    </div>
+                </div>
+                <div class="footer-links-group">
+                    <div class="footer-col">
+                        <h4>Platform</h4>
+                        <a href="#" onclick="resetTrack()">Switch Track</a>
+                        <a href="#">Success Stories</a>
+                        <a href="#">Scholarships</a>
+                        <a href="#">Past Papers</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Support</h4>
+                        <a href="#">Help Center</a>
+                        <a href="#">Study Guides</a>
+                        <a href="#">Video Tutorials</a>
+                        <a href="#">Community</a>
+                    </div>
+                    <div class="footer-col">
+                        <h4>Legal</h4>
+                        <a href="#">Privacy Policy</a>
+                        <a href="#">Terms of Service</a>
+                        <a href="#">Disclaimer</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-copy">&copy; 2026 EntryWala AI. All rights reserved. Built with <i
+                        class="fas fa-heart" style="color:#ef4444"></i> for Pakistani Students.</div>
+                <div class="footer-social">
+                    <a href="#" title="Facebook"><i class="fab fa-facebook"></i></a>
+                    <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="floating-actions">
+        <button id="btn-top" class="fab hover-scale shadow-soft" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Move to Top">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+        <button id="btn-clear-cache" class="fab hover-scale shadow-soft" onclick="clearAppCache()" title="Clear Cache">
+            <i class="fas fa-trash-alt"></i>
+        </button>
+        <button id="btn-bottom" class="fab hover-scale shadow-soft" onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="Move to Bottom">
+            <i class="fas fa-arrow-down"></i>
+        </button>
+    </div>
+
+    <!-- Professional Footer -->
+
+
+    <!-- Full Screen Mind Map Modal -->
+    <div id="mindmap-modal" class="mindmap-full-screen" style="display: none;">
+        <div
+            style="width: 90vw; max-width: 1200px; height: 85vh; max-height: 700px; display: flex; flex-direction: column; background: hsl(var(--card)); border-radius: 12px; box-shadow: var(--shadow-elegant);">
+            <div class="mindmap-modal-header">
+                <h2 id="modal-topic-title">Mind Map</h2>
+                <div class="mindmap-modal-actions">
+                    <button class="btn-export" onclick="exportMindMap()" title="Download as PNG"><i
+                            class="fas fa-download"></i> Download</button>
+                    <button class="btn-close-modal" onclick="closeMindMapModal()" title="Close"><i
+                            class="fas fa-times"></i></button>
+                </div>
+            </div>
+            <div class="mindmap-modal-body">
+                <div class="mindmap-viewer-full">
+                    <pre class="mermaid" id="mermaid-output-full"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Link to external JavaScript -->
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>

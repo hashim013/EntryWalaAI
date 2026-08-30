@@ -1,0 +1,12 @@
+{
+  "watch": [
+    "server.js",
+    ".env"
+  ],
+  "ext": "js,json,env",
+  "ignore": [
+    "public/",
+    "node_modules/"
+  ],
+  "delay": "500"
+}
